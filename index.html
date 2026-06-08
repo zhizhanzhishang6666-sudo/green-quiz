@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社区环保人格测试 🌍</title>
+    
+    <script src="data.js"></script>
+    
+    <style>
+        /* 基础美化与渐变背景 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5fcf9 0%, #e6f3ed 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* 换成 min-height，防止内容变多后长页面被截断 */
+            margin: 0;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+        
+        /* 核心卡片容器 */
+        .card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(46, 204, 113, 0.06);
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+            box-sizing: border-box;
+            animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes popUp {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        h2 { color: #2c3e50; margin-top: 0; font-size: 24px; line-height: 1.4; }
+        p { color: #7f8c8d; font-size: 15px; line-height: 1.6; }
+        
+        /* 通用大按钮 */
+        button {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 16px 28px;
+            font-size: 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            font-weight: bold;
+            box-shadow: 0 6px 15px rgba(46,204,113,0.3);
+            transition: all 0.2s ease;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46,204,113,0.4); }
+        button:active { transform: translateY(1px); }
+        
+        /* 答题选项按钮 */
+        .option-btn {
+            background-color: #f9fbfb;
+            color: #2c3e50;
+            border: 2px solid transparent;
+            text-align: left;
+            padding: 18px;
+            font-size: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            font-weight: normal;
+        }
+        .option-btn:hover { 
+            background-color: #ffffff; 
+            color: #27ae60; 
+            border-color: #2ecc71;
+            transform: scale(1.02);
+        }
+
+        /* 游戏化进度条 */
+        .progress-container {
+            width: 100%;
+            background-color: #edf2f0;
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 8px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2ecc71, #3498db);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .progress-text { font-size: 13px; color: #a5b5b6; margin-bottom: 25px; display: block; font-weight: bold;}
+
+        /* 漂浮的小岛/背景点缀元素 */
+        .floating-emoji {
+            font-size: 48px;
+            position: fixed; /* 改为 fixed，防止随页面滚动错位 */
+            animation: float 4s ease-in-out infinite;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        /* 新增：结果页卡片内的模块样式 */
+        .result-box {
+            background-color: #f9fbfb; 
+            padding: 20px; 
+            border-radius: 20px; 
+            border-left: 6px solid #2ecc71; 
+            text-align: left; 
+            margin: 20px 0;
+        }
+        .play-guide-box {
+            background-color: #f0f7f4;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: left;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        .play-guide-title {
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-emoji" style="top: 10%; left: 8%;">🌱</div>
+    <div class="floating-emoji" style="bottom: 15%; left: 5%;"> 🐦 </div>
+    <div class="floating-emoji" style="top: 12%; right: 8%;">🏡</div>
+    <div class="floating-emoji" style="bottom: 12%; right: 6%;">🌍</div>
+
+    <div id="welcome-page" class="card">
+        <div style="font-size: 50px; margin-bottom: 10px;">✨</div>
+        <h2>测测你的内心住着哪种<br><span style="color: #2ecc71;">社区环保神仙</span>？</h2>
+        <p>每一位邻居，都是生态蓝图上不可或缺的拼图。参与 48 道社区共生大冒险，解锁你的低碳隐藏人格！</p>
+        <button id="start-btn">开启旅程 🌍</button>
+    </div>
+
+    <div id="quiz-page" class="card" style="display: none;">
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <span id="progress-text" class="progress-text">1 / 48</span>
+        <h2 id="question-title" style="font-size: 20px; text-align: left; margin-bottom: 25px; color: #34495e;">题目加载中...</h2>
+        <button class="option-btn" id="option-a">选项 A</button>
+        <button class="option-btn" id="option-b">选项 B</button>
+    </div>
+
+    <div id="milestone-page" class="card" style="display: none; background: linear-gradient(180deg, #ffffff 0%, #f4fbf8 100%);">
+        <div id="milestone-icon" style="font-size: 60px; margin-bottom: 15px;">🎉</div>
+        <h2 id="milestone-title">阶段任务达成！</h2>
+        <p id="milestone-desc" style="color: #555; font-size: 16px; padding: 0 10px;">你已经成功完成了第一阶段，干得漂亮！</p>
+        <button id="next-stage-btn">继续前进，解锁下一生态属性 🚀</button>
+    </div>
+
+    <div id="result-page" class="card" style="display: none;">
+        <div style="font-size: 40px; margin-bottom: 5px;">🏆</div>
+        <p style="color: #2ecc71; font-weight: bold; margin-bottom: 5px; font-size: 16px;">最终测算结果</p>
+        <h1 id="result-name" style="color: #2c3e50; font-size: 34px; margin: 10px 0; background: linear-gradient(90deg, #2c3e50, #2ecc71); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">???</h1>
+        
+        <div class="result-box">
+            <p id="result-desc" style="margin: 0; color: #34495e; font-size: 15px; line-height: 1.7;">描述加载中...</p>
+        </div>
+
+        <div class="play-guide-box">
+            <div class="play-guide-title">🗺️ 如何在社区玩起来？</div>
+            <div style="color: #555; line-height: 1.6; text-align: left;">
+                <b style="color:#27ae60;">1. 社区人格集市：</b>测完后，记得把你的贴纸贴到社区海报上！看看TA们都在哪里 [cite: 6]。<br>
+                <b style="color:#27ae60;">2. 伙伴配对挑战：</b>快去寻找与你特质互补的人，让“远见者”讲故事，“守土者”做落地，一起完成社区小任务 [cite: 8, 10]！<br>
+                <b style="color:#27ae60;">3. 缺失类型大发现：</b>如果发现社区里某种人格（比如E型连接者）极少，那就提醒大家：我们需要更多走出去组织活动的人啦 [cite: 11, 12]！
+            </div>
+        </div>
+
+        <button onclick="location.reload()" style="background: #34495e; box-shadow: none;">重新测试 🔄</button>
+    </div>
+
+    <script>
+        let currentIndex = 0; 
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 }; 
+        
+        // 新增一个数组，用来悄悄记录用户这48道题每一题具体选了什么（未来供后端做统计研究）
+        let userActionLogs = []; 
+
+        const welcomePage = document.getElementById('welcome-page');
+        const quizPage = document.getElementById('quiz-page');
+        const milestonePage = document.getElementById('milestone-page');
+        const resultPage = document.getElementById('result-page');
+        
+        const startBtn = document.getElementById('start-btn');
+        const nextStageBtn = document.getElementById('next-stage-btn');
+        const questionTitle = document.getElementById('question-title');
+        const optionABtn = document.getElementById('option-a');
+        const optionBBtn = document.getElementById('option-b');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        
+        const milestoneIcon = document.getElementById('milestone-icon');
+        const milestoneTitle = document.getElementById('milestone-title');
+        const milestoneDesc = document.getElementById('milestone-desc');
+
+        const resultName = document.getElementById('result-name');
+        const resultDesc = document.getElementById('result-desc');
+
+        startBtn.addEventListener('click', () => {
+            welcomePage.style.display = 'none';
+            quizPage.style.display = 'block';
+            showQuestion();
+        });
+
+        function showQuestion() {
+            const currentQuestion = questions[currentIndex];
+            questionTitle.innerText = `${currentQuestion.id}. ${currentQuestion.title}`;
+            optionABtn.innerText = currentQuestion.options[0].text;
+            optionBBtn.innerText = currentQuestion.options[1].text;
+            
+            progressText.innerText = `${currentIndex + 1} / ${questions.length}`;
+            const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+        }
+
+        optionABtn.addEventListener('click', () => handleAnswer(0));
+        optionBBtn.addEventListener('click', () => handleAnswer(1));
+
+        function handleAnswer(optionIndex) {
+            const currentQuestion = questions[currentIndex];
+            const selectedValue = currentQuestion.options[optionIndex].value;
+            
+            // 核心记录：不仅把分数加进桶里，还把用户的具体选择行为打包记下来
+            userActionLogs.push({
+                questionId: currentQuestion.id,
+                dimension: currentQuestion.dimension,
+                userChoice: selectedValue === currentQuestion.options[0].value ? 'A' : 'B'
+            });
+            
+            scores[selectedValue]++; 
+            currentIndex++; 
+
+            if (currentIndex === 12) {
+                showMilestone("🔋", "第一阶段：社交能量捕捉完毕！", "原来你在社区里是这样散发光芒的。接下来，让我们潜入你的内心，看看你是如何感知周遭生态環境的...");
+            } else if (currentIndex === 24) {
+                showMilestone("👁️‍🗨️", "第二阶段：生态认知雷达开启！", "你对未来与现实的平衡感令人惊叹。紧接着要进入第三阶段，测测你在面对复杂环保决策时的理性与温情...");
+            } else if (currentIndex === 36) {
+                showMilestone("⚖️", "第三阶段：法则与羁绊的抉择！", "你的判断标准已经成型。只剩下最后 12 道题了！让我们看看你在社区日常生活中的行动步调与节奏吧！");
+            } else if (currentIndex < questions.length) {
+                showQuestion(); 
+            } else {
+                calculateResult(); 
+            }
+        }
+
+        function showMilestone(icon, title, desc) {
+            quizPage.style.display = 'none';      
+            milestonePage.style.display = 'block'; 
+            
+            milestoneIcon.innerText = icon;
+            milestoneTitle.innerText = title;
+            milestoneDesc.innerText = desc;
+        }
+
+        nextStageBtn.addEventListener('click', () => {
+            milestonePage.style.display = 'none';
+            quizPage.style.display = 'block';
+            showQuestion(); 
+        });
+
+        function calculateResult() {
+            quizPage.style.display = 'none';
+            resultPage.style.display = 'block';
+            
+            let mbtiResult = "";
+            mbtiResult += scores.E >= scores.I ? "E" : "I";
+            mbtiResult += scores.S >= scores.N ? "S" : "N";
+            mbtiResult += scores.T >= scores.F ? "T" : "F";
+            mbtiResult += scores.J >= scores.P ? "J" : "P";
+            
+            const finalPersonality = personalities[mbtiResult];
+            
+            if (finalPersonality) {
+                resultName.innerText = finalPersonality.name;
+                resultDesc.innerText = finalPersonality.desc;
+            } else {
+                resultName.innerText = mbtiResult;
+                resultDesc.innerText = "你是一位隐世的低碳高人，心中自有一套生态法则。";
+            }
+
+            // 【核心重头戏】：在这里调用数据投递函数，把账包传出去
+            uploadQuizData(mbtiResult, userActionLogs);
+        }
+
+        // 📡 后端数据“传声筒”函数
+        function uploadQuizData(finalPersonalityCode, detailedLogs) {
+            // 将要发送给后端的数据打包成一份标准的“电子快递”
+            const dataPackage = {
+                quizName: "社区环保人格测试",
+                resultType: finalPersonalityCode, // 比如 "ENFP"
+                timestamp: new Date().toLocaleString(), // 测试时间
+                answers: detailedLogs // 48道题每一题用户具体选了A还是B，用于未来的大数据统计
+            };
+
+            // 在控制台里打印出来，方便你现在本地右键“检查”->“Console”查看打包好的长相
+            console.log("📦 成功打包数据快递，内容如下：", dataPackage);
+
+            /* 未来阶段：当你有了后端网址（API接口），只需取消下方代码的注释，并把 URL 换成你的服务器网址：
+            
+            fetch('https://你的后端域名.com/api/save-results', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataPackage) // 把包裹塞进网络管道
+            })
+            .then(response => response.json())
+            .then(data => console.log('🎉 后端数据库已成功签收快递:', data))
+            .catch(error => console.error('❌ 投递失败，原因:', error));
+            */
+        }
+    </script>
+</body>
+</html>
